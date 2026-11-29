@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>tldr-kindle-digest</Name>
+  <Repository>ghcr.io/adaviscourt/tldr-kindle-digest:latest</Repository>
+  <Registry>https://ghcr.io/adaviscourt/tldr-kindle-digest</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/adaviscourt/tldr-newsletter-slack</Support>
+  <Project>https://github.com/adaviscourt/tldr-newsletter-slack</Project>
+  <Overview>Builds a personalized TLDR AI and Data EPUB and sends it to Kindle on weekday mornings. Uses your ChatGPT-backed Codex CLI login. After installation, open this container's Console and run: codex login --device-auth. Approve the displayed code in your browser. Keep Delivery Enabled false until login and a preview are verified. Enable container Autostart in Unraid for unattended operation. No inbound ports are needed.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <TemplateURL>https://raw.githubusercontent.com/adaviscourt/tldr-newsletter-slack/main/unraid/tldr-kindle-digest.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/adaviscourt/tldr-newsletter-slack/main/image.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <Config Name="Digest Data" Target="/data" Default="/mnt/user/appdata/tldr-kindle-digest/data" Mode="rw" Description="Persistent EPUBs, previews, and delivery history. Preserve across updates." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tldr-kindle-digest/data</Config>
+  <Config Name="Codex Login" Target="/codex" Default="/mnt/user/appdata/tldr-kindle-digest/codex" Mode="rw" Description="Private persistent Codex login. Must be writable so Codex can refresh credentials. Do not share this folder." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tldr-kindle-digest/codex</Config>
+  <Config Name="SMTP Password File" Target="/run/secrets/smtp-password" Default="/mnt/user/appdata/tldr-kindle-digest/smtp-password" Mode="ro" Description="Create this as a file containing only the mail app-specific password before starting. Restrict file permissions to 600." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tldr-kindle-digest/smtp-password</Config>
+  <Config Name="Timezone" Target="TZ" Default="America/Los_Angeles" Description="Timezone used by the weekday schedule, including daylight saving time." Type="Variable" Display="always" Required="true" Mask="false">America/Los_Angeles</Config>
+  <Config Name="TLDR API URL" Target="KINDLE_BASE_URL" Default="" Description="HTTP URL of the existing newsletter API, including its port. Use a hostname or LAN IP reachable from this container." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Kindle Address" Target="KINDLE_ADDRESS" Default="" Description="Your Paperwhite's Send to Kindle email address." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="SMTP Host" Target="KINDLE_SMTP_HOST" Default="smtp.mail.me.com" Description="iCloud: smtp.mail.me.com; Gmail: smtp.gmail.com." Type="Variable" Display="always" Required="true" Mask="false">smtp.mail.me.com</Config>
+  <Config Name="SMTP Port" Target="KINDLE_SMTP_PORT" Default="587" Description="587 uses STARTTLS; 465 uses implicit TLS." Type="Variable" Display="advanced" Required="true" Mask="false">587</Config>
+  <Config Name="SMTP Login Address" Target="KINDLE_SMTP_USERNAME" Default="" Description="For iCloud, use your full primary @icloud.com address, even when sending from a custom domain." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Sender Address" Target="KINDLE_SENDER_ADDRESS" Default="" Description="The actual From address, including an iCloud-hosted custom domain if desired. Approve this exact address in Amazon Personal Document Settings." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Delivery Enabled" Target="KINDLE_DELIVERY_ENABLED" Default="false" Description="Keep false during setup. Change to true after Codex sign-in, preview, and Amazon sender approval." Type="Variable" Display="always" Required="true" Mask="false">false</Config>
+  <Config Name="Weekday Schedule Time" Target="KINDLE_SCHEDULE_TIME" Default="08:30" Description="Weekday run time in HH:MM, using the selected timezone." Type="Variable" Display="always" Required="true" Mask="false">08:30</Config>
+  <Config Name="Newsletters" Target="KINDLE_NEWSLETTERS" Default="ai,data" Description="Comma-separated newsletter identifiers." Type="Variable" Display="advanced" Required="true" Mask="false">ai,data</Config>
+  <Config Name="Maximum Picks" Target="KINDLE_MAX_PICKS" Default="5" Description="Maximum picks, from 1 to 5. Fewer are allowed if relevance is low." Type="Variable" Display="advanced" Required="true" Mask="false">5</Config>
+  <Config Name="Codex Model" Target="KINDLE_MODEL" Default="" Description="Optional model identifier. Blank uses the signed-in Codex default." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Codex Home" Target="CODEX_HOME" Default="/codex" Description="Keep aligned with the Codex Login folder mapping." Type="Variable" Display="advanced" Required="true" Mask="false">/codex</Config>
+</Container>

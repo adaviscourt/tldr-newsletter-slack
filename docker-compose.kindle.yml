@@ -1,0 +1,18 @@
+# Independent of the Slack compose file. Create the files/directories described
+# in KINDLE.md before starting this private container.
+services:
+  kindle-digest:
+    build:
+      context: .
+      dockerfile: kindle_digest/Dockerfile
+    container_name: tldr-kindle-digest
+    restart: unless-stopped
+    command: ["python3", "-m", "kindle_digest", "--config", "/config/digest.toml", "schedule"]
+    environment:
+      TZ: America/Los_Angeles
+      CODEX_HOME: /codex
+    volumes:
+      - ./kindle-digest.local.toml:/config/digest.toml:ro
+      - ./digest-output:/data
+      - ./kindle-codex-home:/codex
+      - ./kindle-smtp-password.local:/run/secrets/smtp-password:ro

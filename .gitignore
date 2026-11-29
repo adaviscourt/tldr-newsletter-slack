@@ -1,3 +1,9 @@
+# Private Kindle digest configuration, authentication, and generated output
+kindle-digest.local.toml
+kindle-smtp-password.local
+kindle-codex-home/
+digest-output/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

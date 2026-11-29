@@ -1,0 +1,5 @@
+# Send only digest source code to the Docker builder.
+**
+!kindle_digest/
+!kindle_digest/**
+kindle_digest/**/__pycache__

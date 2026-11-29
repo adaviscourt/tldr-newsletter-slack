@@ -1,0 +1,23 @@
+# Copy to kindle-digest.local.toml. Python 3.11+ and Codex CLI 0.160.0+.
+base_url = "http://localhost:5000"
+newsletters = ["ai", "data"]
+max_picks = 5
+max_age_days = 7
+timezone = "America/Los_Angeles"
+schedule_time = "08:30"
+output_dir = "digest-output"
+codex_bin = "codex"
+# Blank uses the signed-in Codex default model.
+model = ""
+codex_timeout = 240
+
+# Keep false until the sender is approved in Amazon and SMTP is configured.
+delivery_enabled = false
+kindle_address = ""
+smtp_host = "smtp.gmail.com"
+smtp_port = 587
+smtp_username = ""
+sender_address = ""
+# Either set KINDLE_SMTP_PASSWORD in the process environment, or point to a
+# private file containing only a Gmail app password (not your Google password).
+smtp_password_file = ""

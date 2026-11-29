@@ -1,5 +1,23 @@
-# tldr-newsletter-slack
-Route the TLDR Newsletter(s) to Slack because I don't check my email often enough.
+# TLDR newsletter services
+
+Two independently deployed services share this repository:
+
+| Service | Source and image build | Deployment | Documentation |
+| --- | --- | --- | --- |
+| Newsletter API and Slack delivery | [`tldr_newsletter_slack/`](tldr_newsletter_slack/), [`build-and-publish.yaml`](.github/workflows/build-and-publish.yaml) | [`docker-compose.yml`](docker-compose.yml), [`Slack Unraid template`](unraid/tldr-newsletter-slack.xml) | Setup below |
+| Personalized Kindle digest | [`kindle_digest/`](kindle_digest/), [`build-kindle-image.yaml`](.github/workflows/build-kindle-image.yaml) | [`docker-compose.kindle.yml`](docker-compose.kindle.yml), [`Kindle Unraid template`](unraid/tldr-kindle-digest.xml) | [`KINDLE.md`](KINDLE.md) |
+
+The newsletter service collects TLDR articles and exposes them through its HTTP
+API, with optional Slack delivery and SQLite caching. The Kindle service reads
+that API, selects relevant articles using a signed-in Codex CLI, builds an EPUB,
+and sends it through SMTP. Each service has its own image, configuration,
+scheduler, persistent storage, and Unraid template.
+
+The current directory names and Slack build context are preserved so existing
+deployments and release builds continue using the same paths. Runtime credentials,
+personal settings, and generated digests belong in local configuration or server
+appdata, outside Git and image builds.
+
 ![alt text](image.png)
 
 ### Docker setup

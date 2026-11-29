@@ -1,0 +1,4 @@
+# Base container defaults. Unraid template environment values override these.
+output_dir = "/data"
+smtp_password_file = "/run/secrets/smtp-password"
+delivery_enabled = false
