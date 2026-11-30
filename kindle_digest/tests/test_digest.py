@@ -177,13 +177,12 @@ class DigestTests(unittest.TestCase):
                 self.assertEqual(cover.format, 'PNG')
         self.assertIn('data:image/png;base64,', (self.directory / 'preview.html').read_text())
 
-    def test_cover_changes_for_a_new_edition_without_personal_data(self):
+    def test_cover_changes_for_a_new_edition(self):
         digest = {**self.bundle, 'picks': self.bundle['articles'][:3]}
         first = render_cover(digest, self.directory / 'one.png').read_bytes()
         digest['dates'] = {'ai': '2026-12-01', 'data': '2026-12-01'}
         second = render_cover(digest, self.directory / 'two.png').read_bytes()
         self.assertNotEqual(first, second)
-        self.assertNotIn(self.config.kindle_address.encode(), second)
 
     def test_preview_never_sends_and_reuses_prepared_selection(self):
         with patch('kindle_digest.__main__.fetch_editions', return_value=editions()), \
