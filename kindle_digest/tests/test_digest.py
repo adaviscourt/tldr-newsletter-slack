@@ -1,4 +1,5 @@
 from copy import deepcopy
+from io import BytesIO
 from dataclasses import replace
 from datetime import date, datetime
 import json
@@ -11,10 +12,13 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_STORED
 from zoneinfo import ZoneInfo
 
+from PIL import Image
+
 from kindle_digest.config import Config
 from kindle_digest.source import normalize, canonical_url
 from kindle_digest.select import validate_selection, select_with_codex
 from kindle_digest.render import render
+from kindle_digest.cover import render_cover
 from kindle_digest.__main__ import run, locked_state, schedule_due
 
 
@@ -155,6 +159,30 @@ class DigestTests(unittest.TestCase):
             for link in nav.findall('.//{http://www.w3.org/1999/xhtml}a'):
                 self.assertIn('OEBPS/' + link.attrib['href'], book.namelist())
             self.assertNotIn(b'<script>', book.read('OEBPS/article-1.xhtml'))
+
+    def test_epub_marks_the_packaged_raster_image_as_its_cover(self):
+        digest = {**self.bundle, 'picks': validate_selection(self.bundle, selection(self.bundle), self.config),
+                  'selection_note': 'Technical reading.'}
+        path = render(digest, self.directory)
+        with ZipFile(path) as book:
+            package = ET.fromstring(book.read('OEBPS/content.opf'))
+            ns = {'opf': 'http://www.idpf.org/2007/opf'}
+            cover_item = package.find('opf:manifest/opf:item[@properties="cover-image"]', ns)
+            self.assertEqual(cover_item.attrib['media-type'], 'image/png')
+            meta = package.find('opf:metadata/opf:meta[@name="cover"]', ns)
+            self.assertEqual(meta.attrib['content'], cover_item.attrib['id'])
+            with Image.open(BytesIO(book.read('OEBPS/' + cover_item.attrib['href']))) as cover:
+                self.assertEqual(cover.size, (1600, 2560))
+                self.assertEqual(cover.mode, 'RGB')
+                self.assertEqual(cover.format, 'PNG')
+        self.assertIn('data:image/png;base64,', (self.directory / 'preview.html').read_text())
+
+    def test_cover_changes_for_a_new_edition(self):
+        digest = {**self.bundle, 'picks': self.bundle['articles'][:3]}
+        first = render_cover(digest, self.directory / 'one.png').read_bytes()
+        digest['dates'] = {'ai': '2026-12-01', 'data': '2026-12-01'}
+        second = render_cover(digest, self.directory / 'two.png').read_bytes()
+        self.assertNotEqual(first, second)
 
     def test_preview_never_sends_and_reuses_prepared_selection(self):
         with patch('kindle_digest.__main__.fetch_editions', return_value=editions()), \

@@ -8,7 +8,8 @@ No full-article scraping is performed. Edition dates come from TLDR, not the run
 
 Python handles retrieval, validation, EPUB creation, scheduling, and SMTP. The
 signed-in Codex CLI handles only selection and relevance notes, using structured
-JSON output. No third-party Python dependencies or Telegram/Hermes runtime are needed.
+JSON output. Pillow generates an edition-specific cover locally; the Docker image
+includes Pillow and DejaVu fonts. No image-model calls are used for covers.
 
 ## Local preview
 
@@ -17,6 +18,7 @@ Run commands from this repository's root:
 
 ```sh
 cp kindle-digest.example.toml kindle-digest.local.toml
+python3 -m pip install -r kindle_digest/requirements.txt
 codex login
 python3 -m kindle_digest preview
 ```
@@ -36,13 +38,21 @@ the entire historical SQLite archive is accessible through that endpoint.
 
 Output is saved under `digest-output/<issue-id>/`:
 
-- `digest.epub`: EPUB 3 with navigation and adjustable text.
+- `digest.epub`: EPUB 3 with a dated cover, navigation, and adjustable text.
+- `cover.png`: high-contrast cover art with edition dates and article count.
 - `preview.html`: the same content in a browser-readable file.
 - `digest.json`: source payload, complete assessments, and selected items.
 
 Everything in that directory and `*.local` settings is excluded from Git and
 the Docker build context. An unchanged prepared edition reuses its assessments
 instead of spending Codex usage again.
+
+The EPUB declares the raster cover with EPUB 3 `cover-image` metadata and the
+legacy Kindle cover reference. Amazon controls the library thumbnail after
+Send to Kindle conversion, so check the first new covered edition on your device.
+Existing downloaded editions are not automatically resent or replaced when the
+image is updated. For local development on Linux, install DejaVu Sans fonts;
+macOS can also use its built-in Arial font.
 
 ## Gmail delivery
 

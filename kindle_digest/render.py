@@ -1,8 +1,11 @@
 from datetime import datetime, timezone
+from base64 import b64encode
 from html import escape
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
+
+from .cover import render_cover
 
 
 def xml(value):
@@ -20,6 +23,7 @@ def xhtml(title, body):
 def render(digest, directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
+    cover = render_cover(digest, directory / 'cover.png')
     title = "TLDR Brief — " + " / ".join(sorted(set(digest["dates"].values())))
     intro = (f'<h1>{xml(title)}</h1><p>AI + Data engineering</p>'
              '<p>' + xml(", ".join(f"{name.upper()}: {day}" for name, day in digest["dates"].items())) + '</p>'
@@ -51,8 +55,10 @@ def render(digest, directory):
            '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
            f'<dc:identifier id="digest-id">urn:tldr:{xml(digest["issue_id"])}</dc:identifier>'
            f'<dc:title>{xml(title)}</dc:title><dc:language>en</dc:language>'
-           f'<dc:creator>TLDR Brief</dc:creator><meta property="dcterms:modified">{modified}</meta></metadata>'
+           f'<dc:creator>TLDR Brief</dc:creator><meta property="dcterms:modified">{modified}</meta>'
+           '<meta name="cover" content="cover-image"/></metadata>'
            '<manifest><item id="intro" href="intro.xhtml" media-type="application/xhtml+xml"/>'
+           '<item id="cover-image" href="cover.png" media-type="image/png" properties="cover-image"/>'
            '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'
            '<item id="css" href="style.css" media-type="text/css"/>' + manifest + '</manifest>'
            '<spine><itemref idref="intro"/>' + spine + '</spine></package>')
@@ -68,11 +74,14 @@ def render(digest, directory):
         for name, content in [('content.opf', opf), ('intro.xhtml', intro_page),
                               ('nav.xhtml', nav_page), ('style.css', style), *chapters]:
             book.writestr('OEBPS/' + name, content)
+        book.write(cover, 'OEBPS/cover.png')
     # A single-file preview makes the actual digest easy to inspect on the Mac.
     preview = ('<!doctype html><html lang="en"><meta charset="utf-8">'
                '<meta name="viewport" content="width=device-width,initial-scale=1">'
                f'<title>{xml(title)}</title><style>{style}body{{max-width:42em;margin:3em auto;padding:0 1em}}</style>'
-               '<body>' + intro + ''.join(page.split('<body>', 1)[1].split('</body>', 1)[0]
+               '<body><img alt="Digest cover" style="display:block;width:100%;max-width:24em;margin:0 auto 3em" '
+               'src="data:image/png;base64,' + b64encode(cover.read_bytes()).decode('ascii') + '"/>'
+               + intro + ''.join(page.split('<body>', 1)[1].split('</body>', 1)[0]
                                           for _, page in chapters) + '</body></html>')
     (directory / 'preview.html').write_text(preview, encoding='utf-8')
     return path
